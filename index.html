@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ده‌رسوكێت جوتیار | کاتالۆگ و ڕێڤەبرنا دوکانێ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Noto Naskh Arabic', 'sans-serif'],
+                        serif: ['Noto Naskh Arabic', 'Cairo', 'serif'],
+                    },
+                    colors: {
+                        velvet: '#111114',
+                        velvetLight: '#1c1c22',
+                        gold: '#d4af37',
+                        goldSoft: '#f0d675',
+                        ivory: '#faf7f0',
+                        ivoryDark: '#efe8d8',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #faf7f0;
+            color: #111114;
+            font-family: 'Cairo', 'Noto Naskh Arabic', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .card-hover {
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 35px -15px rgba(17, 17, 20, 0.22);
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #d4af37 0%, #f0d675 50%, #b38b1d 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="sticky top-0 z-40 bg-velvet/95 backdrop-blur-md text-ivory border-b border-gold/25 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl gold-gradient p-[1.5px] shadow-lg">
+                        <div class="w-full h-full bg-velvet rounded-[14px] flex items-center justify-center text-gold">
+                            <i class="fa-solid fa-gem text-xl"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-ivory leading-none">ده‌رسوكێت جوتیار</h1>
+                        <p class="text-xs text-goldSoft/85 mt-1">کاتالۆگا فەرمی یا ده‌رسوک، کەفیک و شالێن حەریر</p>
+                    </div>
+                </div>
+
+                <button type="button" onclick="openBagDrawer()" class="lg:hidden relative bg-gold text-velvet font-extrabold px-3.5 py-2.5 rounded-xl flex items-center gap-2 shadow">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span id="mobile-bag-count">0</span>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="relative flex-1 sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-gold/70 text-sm"></i>
+                    <input id="search-input" type="text" placeholder="ل ده‌رسوک، کەفیک یان شال بگەڕە..." class="w-full bg-velvetLight text-ivory placeholder-ivory/40 border border-gold/25 focus:border-gold rounded-xl pr-9 pl-3 py-2 text-sm outline-none">
+                </div>
+
+                <button type="button" id="toggle-mode-btn" onclick="toggleMode()" class="bg-velvetLight hover:bg-gold/20 text-goldSoft border border-gold/40 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-eye" id="mode-icon"></i>
+                    <span id="mode-btn-label">دۆخێ کڕیاری (Client View)</span>
+                </button>
+
+                <button type="button" onclick="openBagDrawer()" class="hidden lg:inline-flex items-center gap-2 gold-gradient text-velvet font-extrabold px-4 py-2 rounded-xl text-sm shadow transition hover:brightness-105">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span>سەبەتا داخوازیان</span>
+                    <span id="desktop-bag-count" class="bg-velvet text-gold text-xs px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section id="owner-toolbar" class="bg-velvetLight text-ivory border-b border-gold/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openProductModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow transition">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>زێدەکرنا بەرهەمێ نوو</span>
+                </button>
+
+                <button type="button" onclick="openWhatsAppSettings()" class="bg-velvet hover:bg-black text-goldSoft border border-gold/30 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                    <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                    <span>ژمارەیا واتسئەپێ: <span id="header-wa-display" class="text-ivory font-mono">9647500000000</span></span>
+                </button>
+
+                <button type="button" onclick="copyCatalogSummary()" class="bg-velvet hover:bg-black text-ivory text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl border border-ivory/15 flex items-center gap-1.5 transition">
+                    <i class="fa-regular fa-copy text-gold"></i>
+                    <span>کۆپیکرنا کورتەیا کاتالۆگێ</span>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="exportJSON()" class="bg-velvet hover:bg-black text-ivory text-xs font-bold px-3 py-2 rounded-xl border border-ivory/15 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-download text-gold"></i>
+                    <span>داگرتنا داتایان (JSON)</span>
+                </button>
+                <label class="cursor-pointer bg-velvet hover:bg-black text-ivory text-xs font-bold px-3 py-2 rounded-xl border border-ivory/15 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-upload text-gold"></i>
+                    <span>هاوردەکرنا JSON</span>
+                    <input type="file" id="json-import-input" accept=".json,application/json" class="hidden" onchange="importJSON(event)">
+                </label>
+                <button type="button" onclick="resetDemoData()" class="bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-500/30 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>زڤراندنا نموونەیان</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <section class="relative overflow-hidden rounded-3xl bg-velvet text-ivory p-6 sm:p-10 mb-8 border border-gold/25 shadow-2xl">
+            <svg class="absolute left-0 top-0 h-full w-48 opacity-15 pointer-events-none" viewBox="0 0 120 400" fill="none">
+                <path d="M24 0 Q54 25 24 50 T24 100 T24 150 T24 200 T24 250 T24 300 T24 350 T24 400" stroke="#d4af37" stroke-width="3" stroke-dasharray="5 5"></path>
+                <path d="M62 0 Q92 25 62 50 T62 100 T62 150 T62 200 T62 250 T62 300 T62 350 T62 400" stroke="#f0d675" stroke-width="2" stroke-dasharray="3 7"></path>
+            </svg>
+            <div class="relative z-10 max-w-2xl">
+                <span class="inline-flex items-center gap-2 bg-gold/15 border border-gold/35 text-goldSoft text-xs font-bold px-3.5 py-1 rounded-full mb-3">
+                    <i class="fa-solid fa-sparkles"></i>
+                    بوتیکا ڕەسەن یا دهۆک و سێمێلێ
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-black leading-snug mb-3">
+                    ده‌رسوکێن <span class="text-gold">قەیفە و ستراسا زێڕی</span> ب کوالێتییا بلند
+                </h2>
+                <p class="text-ivory/80 text-sm sm:text-base leading-relaxed mb-5">
+                    بەرهەمێن خۆ د سەبەتێ دا کۆم بکە و ب ئێک کلیک داخوازیێ ب واتسئەپێ بنێرە. د دۆخێ دوکانێ دا دشێی نرخ، وێنە، رەوشا ستۆکێ و لیستەیا بەرهەمان ب تەمامی برێڤە ببەی.
+                </p>
+                <div class="flex flex-wrap items-center gap-2.5 text-xs text-goldSoft">
+                    <span id="mode-badge" class="bg-velvetLight border border-emerald-500/40 text-emerald-400 font-bold px-3 py-1.5 rounded-xl">دۆخێ دوکانێ</span>
+                    <span id="live-item-count" class="bg-velvetLight border border-gold/25 px-3 py-1.5 rounded-xl"><i class="fa-solid fa-boxes-stacked text-gold ml-1"></i>6 بەرهەم</span>
+                    <span class="bg-velvetLight border border-gold/25 px-3 py-1.5 rounded-xl"><i class="fa-solid fa-camera ml-1 text-gold"></i>گۆڕینا وێنەی ژ مۆبایل/لابتۆپێ</span>
+                    <span class="bg-velvetLight border border-gold/25 px-3 py-1.5 rounded-xl"><i class="fa-solid fa-file-export ml-1 text-gold"></i>پاشەکەفت و هاوردەکرنا JSON</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" data-cat="all" class="cat-btn active bg-velvet text-gold border border-gold/40 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap">هەمی</button>
+                <button type="button" data-cat="velvet" class="cat-btn bg-white text-velvet border border-ivoryDark hover:bg-ivoryDark px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap">ده‌رسوكێن قەیفە</button>
+                <button type="button" data-cat="keffiyeh" class="cat-btn bg-white text-velvet border border-ivoryDark hover:bg-ivoryDark px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap">كه‌فیك و جەمەدانی</button>
+                <button type="button" data-cat="silk" class="cat-btn bg-white text-velvet border border-ivoryDark hover:bg-ivoryDark px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap">شالێن حەریر</button>
+                <button type="button" data-cat="accessories" class="cat-btn bg-white text-velvet border border-ivoryDark hover:bg-ivoryDark px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap">پێداویستی</button>
+            </div>
+            <div class="text-sm font-bold text-velvet/80 bg-white border border-ivoryDark px-4 py-2 rounded-xl self-start md:self-auto">
+                نیشاندان: <span id="visible-count" class="text-gold font-black">6</span> بەرهەم
+            </div>
+        </div>
+
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-ivoryDark mt-6">
+            <i class="fa-solid fa-box-open text-4xl text-gold/50 mb-3"></i>
+            <p class="font-extrabold text-lg text-velvet">چ بەرهەم نەهاتنە دیتن</p>
+            <p class="text-sm text-velvet/65 mt-1">بەشەکا دی هەلبژێرە یان بەرهەمەکێ نوو زێدە بکە.</p>
+        </div>
+    </main>
+
+    <footer class="bg-velvet text-ivory/75 border-t border-gold/20 mt-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <div>
+                <span class="font-black text-gold text-base">ده‌رسوكێت جوتیار</span>
+                <span class="mx-2 opacity-40">|</span>
+                <span>دهۆک - سێمێل</span>
+            </div>
+            <div class="text-xs text-ivory/50">سیستەمێ کاتالۆگ و داخوازیێن واتسئەپێ</div>
+        </div>
+    </footer>
+
+    <input type="file" id="card-photo-input" accept="image/*" class="hidden">
+
+    <div id="bag-drawer" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/65 backdrop-blur-sm" onclick="closeBagDrawer()"></div>
+        <aside class="relative mr-auto h-full w-full max-w-md bg-ivory text-velvet shadow-2xl flex flex-col">
+            <div class="bg-velvet text-ivory px-5 py-4 flex items-center justify-between border-b border-gold/25">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-bag-shopping text-gold text-lg"></i>
+                    <h3 class="font-black text-lg">سەبەتا داخوازیان</h3>
+                </div>
+                <button type="button" onclick="closeBagDrawer()" class="w-9 h-9 rounded-xl bg-velvetLight text-ivory hover:text-gold flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="bag-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+            <div class="p-5 bg-white border-t border-ivoryDark space-y-4">
+                <div class="flex items-center justify-between text-base font-black">
+                    <span>کۆمێ گشتی:</span>
+                    <span id="bag-subtotal" class="text-velvet text-lg">0 دینار</span>
+                </div>
+                <button type="button" onclick="checkoutWhatsApp()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2 transition">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                    <span>ناردنا داخوازیێ ب واتسئەپ</span>
+                </button>
+                <button type="button" onclick="clearBag()" class="w-full text-xs font-bold text-rose-600 hover:underline py-1">
+                    خلاسکرنا سەبەتێ
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeProductModal()"></div>
+        <div class="relative bg-ivory text-velvet w-full max-w-lg rounded-3xl shadow-2xl border border-gold/30 overflow-hidden z-10">
+            <div class="bg-velvet text-ivory px-6 py-4 flex items-center justify-between">
+                <h3 id="modal-title" class="font-black text-lg text-gold">زێدەکرنا بەرهەمێ نوو</h3>
+                <button type="button" onclick="closeProductModal()" class="text-ivory/70 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="product-form" onsubmit="submitProductForm(event)" class="p-6 space-y-4">
+                <input type="hidden" id="form-id">
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">ناڤێ بەرهەمی</label>
+                    <input id="form-name" type="text" required placeholder="بۆ نموونە: ده‌رسوکا قەیفەیا زێڕی" class="w-full bg-white border border-ivoryDark focus:border-gold rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">بەش</label>
+                        <select id="form-category" class="w-full bg-white border border-ivoryDark focus:border-gold rounded-xl px-3 py-2.5 text-sm outline-none">
+                            <option value="velvet">ده‌رسوكێن قەیفە</option>
+                            <option value="keffiyeh">كه‌فیك و جەمەدانی</option>
+                            <option value="silk">شالێن حەریر</option>
+                            <option value="accessories">پێداویستی</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold mb-1">نرخ (دینار)</label>
+                        <input id="form-price" type="number" required min="500" step="500" placeholder="15000" class="w-full bg-white border border-ivoryDark focus:border-gold rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">رەوشا ستۆکێ</label>
+                    <select id="form-stock" class="w-full bg-white border border-ivoryDark focus:border-gold rounded-xl px-3 py-2.5 text-sm outline-none">
+                        <option value="available">بەردەست</option>
+                        <option value="low">کێم مایە</option>
+                        <option value="out">خلاس بوو</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">وەسفەکا کورت</label>
+                    <textarea id="form-desc" rows="2" placeholder="جۆرێ قوماشی، قیاس یان تێبینی..." class="w-full bg-white border border-ivoryDark focus:border-gold rounded-xl px-3.5 py-2 text-sm outline-none"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-ivoryDark text-velvet">پاشگەزبوون</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-extrabold gold-gradient text-velvet shadow">پاشەکەفت بکە</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="wa-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeWhatsAppSettings()"></div>
+        <div class="relative bg-ivory text-velvet w-full max-w-md rounded-3xl shadow-2xl border border-gold/30 overflow-hidden z-10">
+            <div class="bg-velvet text-ivory px-6 py-4 flex items-center justify-between">
+                <h3 class="font-black text-base text-gold">ڕێکخستنا ژمارەیا واتسئەپێ</h3>
+                <button type="button" onclick="closeWhatsAppSettings()" class="text-ivory/70 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-velvet/75 leading-relaxed">ژمارەیا دوکانێ ب کۆدێ وەڵاتی بنڤیسە (بۆ نموونە: 9647501234567) دا داخوازیێن کڕیاران ڕاستەوخۆ بۆ واتسئەپا دوکانێ بچن.</p>
+                <input id="wa-input" type="text" dir="ltr" placeholder="9647500000000" class="w-full bg-white border border-ivoryDark focus:border-gold rounded-xl px-4 py-2.5 text-sm font-mono outline-none">
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeWhatsAppSettings()" class="px-4 py-2 rounded-xl text-sm font-bold bg-ivoryDark">داخستن</button>
+                    <button type="button" onclick="saveWhatsAppSettings()" class="px-5 py-2 rounded-xl text-sm font-extrabold bg-emerald-500 text-white">پاشەکەفت بکە</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-velvet text-goldSoft border border-gold/40 px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-text">هاتە پاشەکەفتکرن</span>
+    </div>
+
+    <script>
+        const STORAGE_PRODUCTS = 'darsoket_jutyar_products_v2';
+        const STORAGE_WA = 'darsoket_jutyar_wa_v2';
+        const STORAGE_BAG = 'darsoket_jutyar_bag_v2';
+
+        const svgPreviews = {
+            velvetGold: `<svg viewBox="0 0 360 440" class="w-full h-full object-cover"><rect width="360" height="440" fill="#111114"/><rect x="0" y="34" width="360" height="8" fill="#9ca3af"/><path d="M110 46 Q180 34 250 46 L262 415 L98 415 Z" fill="#16161b"/><path d="M128 50 Q144 75 128 100 T128 150 T128 200 T128 250 T128 300 T128 350 T128 410" fill="none" stroke="#d4af37" stroke-width="5" stroke-dasharray="4 5"/><path d="M142 50 Q158 75 142 100 T142 150 T142 200 T142 250 T142 300 T142 350 T142 410" fill="none" stroke="#f0d675" stroke-width="2.5" stroke-dasharray="2 6"/><circle cx="215" cy="300" r="24" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="2 4"/></svg>`,
+            keffiyeh: `<svg viewBox="0 0 360 440" class="w-full h-full object-cover"><defs><pattern id="kp" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#faf7f0"/><path d="M0 14 L14 0 L28 14 L14 28 Z" fill="none" stroke="#111114" stroke-width="2"/><circle cx="14" cy="14" r="2.5" fill="#111114"/></pattern></defs><rect width="360" height="440" fill="#141418"/><rect x="48" y="40" width="264" height="340" rx="12" fill="url(#kp)" stroke="#d4af37" stroke-width="3"/><rect x="48" y="325" width="264" height="24" fill="#111114"/><g stroke="#faf7f0" stroke-width="3"><line x1="76" y1="380" x2="76" y2="412"/><line x1="112" y1="380" x2="112" y2="412"/><line x1="148" y1="380" x2="148" y2="412"/><line x1="184" y1="380" x2="184" y2="412"/><line x1="220" y1="380" x2="220" y2="412"/><line x1="256" y1="380" x2="256" y2="412"/><line x1="292" y1="380" x2="292" y2="412"/></g></svg>`,
+            silk: `<svg viewBox="0 0 360 440" class="w-full h-full object-cover"><rect width="360" height="440" fill="#191614"/><rect x="28" y="42" width="56" height="360" rx="8" fill="#991b1b" opacity="0.8"/><rect x="92" y="42" width="56" height="360" rx="8" fill="#b45309" opacity="0.85"/><rect x="156" y="42" width="60" height="360" rx="8" fill="#faf7f0"/><rect x="224" y="42" width="56" height="360" rx="8" fill="#0f766e" opacity="0.85"/><rect x="288" y="42" width="44" height="360" rx="8" fill="#d4af37" opacity="0.75"/><circle cx="186" cy="140" r="16" fill="none" stroke="#d4af37" stroke-width="2"/><circle cx="186" cy="250" r="16" fill="none" stroke="#d4af37" stroke-width="2"/></svg>`,
+            embroidered: `<svg viewBox="0 0 360 440" class="w-full h-full object-cover"><rect width="360" height="440" fill="#111114"/><path d="M42 42 L318 42 L180 388 Z" fill="#1a1a20" stroke="#d4af37" stroke-width="3"/><path d="M68 60 L292 60 L180 348 Z" fill="none" stroke="#f0d675" stroke-width="1.8" stroke-dasharray="6 4"/><polygon points="180,125 206,155 180,185 154,155" fill="none" stroke="#d4af37" stroke-width="2.5"/></svg>`,
+            pashmina: `<svg viewBox="0 0 360 440" class="w-full h-full object-cover"><rect width="360" height="440" fill="#1c1917"/><rect x="52" y="38" width="256" height="364" rx="16" fill="#78350f" opacity="0.75"/><rect x="82" y="38" width="196" height="364" fill="#92400e" opacity="0.5"/><line x1="52" y1="365" x2="308" y2="365" stroke="#d4af37" stroke-width="5" stroke-dasharray="8 5"/></svg>`,
+            festiveSet: `<svg viewBox="0 0 360 440" class="w-full h-full object-cover"><rect width="360" height="440" fill="#111114"/><rect x="54" y="64" width="252" height="312" rx="20" fill="#1c1c22" stroke="#d4af37" stroke-width="3"/><circle cx="180" cy="180" r="54" fill="none" stroke="#f0d675" stroke-width="2" stroke-dasharray="4 4"/><text x="180" y="190" text-anchor="middle" fill="#d4af37" font-size="32" font-family="Cairo">✦</text><text x="180" y="275" text-anchor="middle" fill="#faf7f0" font-size="20" font-family="Cairo">پەکێجا بۆنەیان</text></svg>`
+        };
+
+        const defaultProducts = [
+            { id: 1, name: 'ده‌رسوکا قەیفەیا ڕەش ب ستراسا زێڕی', category: 'velvet', price: 18000, stock: 'available', svgKey: 'velvetGold', image: null, desc: 'قەیفەیا نەرم یا پریمیم دگەل حاشیا ستراسا زێڕی یا بریقەدار.' },
+            { id: 2, name: 'کەفیکا ڕەسەن یا دهۆک و سێمێلێ', category: 'keffiyeh', price: 10000, stock: 'available', svgKey: 'keffiyeh', image: null, desc: 'کەفیکا کوردی یا ڕەسەن ب کوالێتییا بلند و ڕێسیا ڕێک.' },
+            { id: 3, name: 'شالا حەریر یا نەخشاندی', category: 'silk', price: 12000, stock: 'low', svgKey: 'silk', image: null, desc: 'شالا حەریر یا سڤک ب ڕەنگێن گونجای بۆ هەمی وەرزان.' },
+            { id: 4, name: 'ده‌رسوکا نەخشاندی ب ریحانێ زێڕی', category: 'velvet', price: 15000, stock: 'available', svgKey: 'embroidered', image: null, desc: 'دیزاینا سێگۆشەیی یا بوتیک ب نەخشێ زێڕی و ریحانێن نازک.' },
+            { id: 5, name: 'پاشمینا زڤستانی یا گەرم', category: 'accessories', price: 14000, stock: 'available', svgKey: 'pashmina', image: null, desc: 'قوماشێ گەرم و ب هێز بۆ ڕۆژێن سار یێن زڤستانێ.' },
+            { id: 6, name: 'پەکێجا بۆنەیان (ده‌رسوک + کەفیک)', category: 'accessories', price: 25000, stock: 'out', svgKey: 'festiveSet', image: null, desc: 'هەڵبژارتنەکا تایبەت بۆ دیاری و ئاهەنگان ب نرخەکێ گونجای.' }
+        ];
+
+        const categoryLabels = {
+            velvet: 'ده‌رسوكێن قەیفە',
+            keffiyeh: 'كه‌فیك و جەمەدانی',
+            silk: 'شالێن حەریر',
+            accessories: 'پێداویستی'
+        };
+
+        const stockMeta = {
+            available: { label: 'بەردەست', cls: 'bg-emerald-500/90 text-white' },
+            low: { label: 'کێم مایە', cls: 'bg-amber-500/95 text-velvet' },
+            out: { label: 'خلاس بوو', cls: 'bg-rose-600/95 text-white' }
+        };
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isSafeImageSrc(src) {
+            if (typeof src !== 'string') return false;
+            return /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(src) || /^https?:\/\//i.test(src);
+        }
+
+        function cloneData(obj) {
+            if (typeof structuredClone === 'function') return structuredClone(obj);
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        let products = loadProducts();
+        let bag = loadBag();
+        let whatsappNumber = localStorage.getItem(STORAGE_WA) || '9647500000000';
+        let isOwnerMode = true;
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let inlinePriceEditId = null;
+        let photoTargetId = null;
+
+        function loadProducts() {
+            try {
+                const raw = localStorage.getItem(STORAGE_PRODUCTS);
+                if (!raw) return cloneData(defaultProducts);
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) && parsed.length ? parsed : cloneData(defaultProducts);
+            } catch {
+                return cloneData(defaultProducts);
+            }
+        }
+
+        function saveProducts() {
+            try {
+                localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products));
+            } catch {
+                showToast('قەبارێ وێنەی یێ مەزنە؛ وێنەیەکێ بچووکتر هەلبژێرە.');
+            }
+        }
+
+        function loadBag() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_BAG) || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function saveBag() {
+            try {
+                localStorage.setItem(STORAGE_BAG, JSON.stringify(bag));
+            } catch {
+                showToast('نەهاتە پاشەکەفتکرن');
+            }
+        }
+
+        function formatIQD(val) {
+            return Number(val || 0).toLocaleString('en-US') + ' دینار';
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            el.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+            el.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                el.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+                el.classList.remove('opacity-100', 'translate-y-0');
+            }, 2500);
+        }
+
+        function toggleMode() {
+            isOwnerMode = !isOwnerMode;
+            inlinePriceEditId = null;
+            document.getElementById('owner-toolbar').classList.toggle('hidden', !isOwnerMode);
+            document.getElementById('mode-btn-label').textContent = isOwnerMode ? 'دۆخێ کڕیاری (Client View)' : 'دۆخێ دوکانێ (Shop Owner)';
+            document.getElementById('mode-icon').className = isOwnerMode ? 'fa-solid fa-eye' : 'fa-solid fa-store';
+            const badge = document.getElementById('mode-badge');
+            badge.textContent = isOwnerMode ? 'دۆخێ دوکانێ' : 'دۆخێ کڕیاری';
+            badge.className = isOwnerMode
+                ? 'bg-velvetLight border border-emerald-500/40 text-emerald-400 font-bold px-3 py-1.5 rounded-xl'
+                : 'bg-velvetLight border border-gold/40 text-goldSoft font-bold px-3 py-1.5 rounded-xl';
+            renderAll();
+        }
+
+        function renderAll() {
+            document.getElementById('header-wa-display').textContent = whatsappNumber;
+            const countEl = document.getElementById('live-item-count');
+            countEl.replaceChildren();
+            const icon = document.createElement('i');
+            icon.className = 'fa-solid fa-boxes-stacked text-gold ml-1';
+            countEl.append(icon, `${products.length} بەرهەم`);
+            renderProducts();
+            renderBag();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const empty = document.getElementById('empty-state');
+
+            const filtered = products.filter(p => {
+                const matchCat = currentCategory === 'all' || p.category === currentCategory;
+                const q = searchQuery.trim().toLowerCase();
+                const matchQ = !q || p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            document.getElementById('visible-count').textContent = filtered.length;
+            if (!filtered.length) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(p => {
+                const id = Number(p.id);
+                const st = stockMeta[p.stock] || stockMeta.available;
+                const isOut = p.stock === 'out';
+                const safeImg = isSafeImageSrc(p.image) ? escapeHTML(p.image) : null;
+                const preview = safeImg
+                    ? `<img src="${safeImg}" alt="${escapeHTML(p.name)}" class="w-full h-full object-cover" onerror="this.style.display='none'">`
+                    : (svgPreviews[p.svgKey] || svgPreviews.velvetGold);
+
+                return `
+                <article class="card-hover bg-white rounded-3xl overflow-hidden border border-ivoryDark flex flex-col">
+                    <div class="relative aspect-[4/5] bg-velvet overflow-hidden group">
+                        ${preview}
+                        <span class="absolute top-3 right-3 ${st.cls} text-xs font-extrabold px-3 py-1 rounded-full shadow">${escapeHTML(st.label)}</span>
+                        ${isOwnerMode ? `
+                            <div class="absolute top-3 left-3 flex gap-1.5">
+                                <button type="button" onclick="triggerCardPhoto(${id})" title="گۆڕینا وێنەی"
+                                        class="bg-velvet/90 hover:bg-black text-gold border border-gold/40 text-xs font-bold px-2.5 py-1.5 rounded-xl shadow flex items-center gap-1">
+                                    <i class="fa-solid fa-camera"></i>
+                                    <span>وێنە</span>
+                                </button>
+                                <button type="button" onclick="openProductModal(${id})" title="دەستکاری"
+                                        class="bg-velvet/90 hover:bg-black text-ivory border border-ivory/25 text-xs px-2.5 py-1.5 rounded-xl shadow">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button type="button" onclick="deleteProduct(${id})" title="ژێبرن"
+                                        class="bg-rose-950/90 hover:bg-rose-800 text-rose-200 text-xs px-2.5 py-1.5 rounded-xl shadow">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        ` : ''}
+                        <span class="absolute bottom-3 right-3 bg-ivory/95 text-velvet text-[11px] font-extrabold px-2.5 py-1 rounded-lg">${escapeHTML(categoryLabels[p.category] || p.category)}</span>
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col">
+                        <h3 class="font-black text-base sm:text-lg text-velvet leading-snug mb-1">${escapeHTML(p.name)}</h3>
+                        <p class="text-xs sm:text-sm text-velvet/70 leading-relaxed mb-4 flex-1">${escapeHTML(p.desc || '')}</p>
+
+                        <div class="pt-3.5 border-t border-ivoryDark flex items-center justify-between gap-2">
+                            <div>
+                                ${inlinePriceEditId === id ? `
+                                    <div class="flex items-center gap-1">
+                                        <input id="inline-price-${id}" type="number" min="500" step="500" value="${Number(p.price) || 0}"
+                                               onkeydown="if(event.key==='Enter') saveInlinePrice(${id}); if(event.key==='Escape') { inlinePriceEditId=null; renderProducts(); }"
+                                               class="w-24 border-2 border-gold rounded-lg px-2 py-1 text-sm font-black outline-none">
+                                        <button type="button" onclick="saveInlinePrice(${id})" class="bg-emerald-500 text-white w-7 h-7 rounded-lg text-xs"><i class="fa-solid fa-check"></i></button>
+                                    </div>
+                                ` : `
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-black text-base text-velvet">${formatIQD(p.price)}</span>
+                                        ${isOwnerMode ? `<button type="button" onclick="startInlinePrice(${id})" class="text-gold hover:text-velvet text-xs" title="گۆڕینا نرخی"><i class="fa-solid fa-pen-to-square"></i></button>` : ''}
+                                    </div>
+                                `}
+                            </div>
+
+                            <button type="button" ${isOut ? 'disabled' : ''} onclick="addToBag(${id})"
+                                    class="${isOut ? 'bg-ivoryDark text-velvet/40 cursor-not-allowed' : 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-md shadow-emerald-600/20'} font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition shrink-0">
+                                <i class="fa-solid fa-cart-plus"></i>
+                                <span>${isOut ? 'خلاس بوو' : 'بۆ سەبەتێ'}</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function startInlinePrice(id) {
+            inlinePriceEditId = id;
+            renderProducts();
+            setTimeout(() => {
+                const inp = document.getElementById('inline-price-' + id);
+                if (inp) { inp.focus(); inp.select(); }
+            }, 20);
+        }
+
+        function saveInlinePrice(id) {
+            const inp = document.getElementById('inline-price-' + id);
+            const val = parseInt(inp?.value, 10);
+            if (!val || val <= 0) return showToast('نرخەکێ دروست بنڤیسە');
+            const item = products.find(p => p.id === id);
+            if (item) {
+                item.price = val;
+                saveProducts();
+                inlinePriceEditId = null;
+                renderAll();
+                showToast('نرخ هاتە گۆڕین');
+            }
+        }
+
+        function triggerCardPhoto(id) {
+            photoTargetId = id;
+            document.getElementById('card-photo-input').click();
+        }
+
+        document.getElementById('card-photo-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file || photoTargetId === null) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const item = products.find(p => p.id === photoTargetId);
+                if (item) {
+                    item.image = ev.target.result;
+                    saveProducts();
+                    renderProducts();
+                    showToast('وێنە هاتە گۆڕین');
+                }
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        });
+
+        function openProductModal(id = null) {
+            const modal = document.getElementById('product-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (id) {
+                const p = products.find(x => x.id === id);
+                if (!p) return;
+                document.getElementById('modal-title').textContent = 'دەستکارییا بەرهەمی';
+                document.getElementById('form-id').value = p.id;
+                document.getElementById('form-name').value = p.name;
+                document.getElementById('form-category').value = p.category;
+                document.getElementById('form-price').value = p.price;
+                document.getElementById('form-stock').value = p.stock;
+                document.getElementById('form-desc').value = p.desc || '';
+            } else {
+                document.getElementById('modal-title').textContent = 'زێدەکرنا بەرهەمێ نوو';
+                document.getElementById('product-form').reset();
+                document.getElementById('form-id').value = '';
+            }
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitProductForm(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('form-id').value;
+            const payload = {
+                name: document.getElementById('form-name').value.trim(),
+                category: document.getElementById('form-category').value,
+                price: parseInt(document.getElementById('form-price').value, 10) || 0,
+                stock: document.getElementById('form-stock').value,
+                desc: document.getElementById('form-desc').value.trim()
+            };
+            if (!payload.name || payload.price <= 0) return;
+
+            if (idVal) {
+                const idx = products.findIndex(p => p.id === Number(idVal));
+                if (idx !== -1) products[idx] = { ...products[idx], ...payload };
+                showToast('بەرهەم هاتە نویکرن');
+            } else {
+                products.unshift({ id: Date.now(), svgKey: 'velvetGold', image: null, ...payload });
+                showToast('بەرهەمێ نوو هاتە زێدەکرن');
+            }
+            saveProducts();
+            closeProductModal();
+            renderAll();
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            bag = bag.filter(b => b.id !== id);
+            saveProducts();
+            saveBag();
+            renderAll();
+            showToast('بەرهەم هاتە ژێبرن');
+        }
+
+        function resetDemoData() {
+            products = cloneData(defaultProducts);
+            saveProducts();
+            renderAll();
+            showToast('داتایێن نموونەیی زڤرینە بەرێ');
+        }
+
+        function addToBag(id) {
+            const p = products.find(x => x.id === id);
+            if (!p || p.stock === 'out') return;
+            const existing = bag.find(b => b.id === id);
+            if (existing) existing.qty += 1;
+            else bag.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+            saveBag();
+            renderBag();
+            showToast('«' + p.name + '» چوو د سەبەتێ دا');
+        }
+
+        function changeBagQty(id, delta) {
+            const item = bag.find(b => b.id === id);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) bag = bag.filter(b => b.id !== id);
+            saveBag();
+            renderBag();
+        }
+
+        function clearBag() {
+            bag = [];
+            saveBag();
+            renderBag();
+        }
+
+        function renderBag() {
+            const totalQty = bag.reduce((s, i) => s + i.qty, 0);
+            const subtotal = bag.reduce((s, i) => {
+                const live = products.find(p => p.id === i.id);
+                const price = live ? live.price : i.price;
+                return s + price * i.qty;
+            }, 0);
+
+            document.getElementById('mobile-bag-count').textContent = totalQty;
+            document.getElementById('desktop-bag-count').textContent = totalQty;
+            document.getElementById('bag-subtotal').textContent = formatIQD(subtotal);
+
+            const container = document.getElementById('bag-items');
+            if (!bag.length) {
+                container.innerHTML = `<div class="text-center py-12 text-velvet/50"><i class="fa-solid fa-bag-shopping text-3xl mb-2"></i><p class="font-bold">سەبەتا داخوازیان یا خاڵی یە</p></div>`;
+                return;
+            }
+            container.innerHTML = bag.map(i => {
+                const live = products.find(p => p.id === i.id);
+                const name = live ? live.name : i.name;
+                const price = live ? live.price : i.price;
+                const id = Number(i.id);
+                return `
+                <div class="bg-white rounded-2xl p-3.5 border border-ivoryDark flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="font-extrabold text-sm text-velvet truncate">${escapeHTML(name)}</p>
+                        <p class="text-xs text-velvet/65">${formatIQD(price)} × ${Number(i.qty) || 0}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="changeBagQty(${id}, -1)" class="w-7 h-7 rounded-lg bg-ivoryDark font-black">-</button>
+                        <span class="w-6 text-center text-sm font-black">${Number(i.qty) || 0}</span>
+                        <button type="button" onclick="changeBagQty(${id}, 1)" class="w-7 h-7 rounded-lg bg-velvet text-gold font-black">+</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openBagDrawer() { document.getElementById('bag-drawer').classList.remove('hidden'); }
+        function closeBagDrawer() { document.getElementById('bag-drawer').classList.add('hidden'); }
+
+        function checkoutWhatsApp() {
+            if (!bag.length) return showToast('ئێک بەرهەمی بێخە د سەبەتێ دا');
+            const lines = ['سلاڤ ده‌رسوكێت جوتیار، دڤێت ئەڤ داخوازیە بۆ من بهێت:'];
+            let total = 0;
+            bag.forEach((i, idx) => {
+                const live = products.find(p => p.id === i.id);
+                const name = live ? live.name : i.name;
+                const price = live ? live.price : i.price;
+                total += price * i.qty;
+                lines.push(`${idx + 1}. ${name} (${i.qty}) — ${formatIQD(price * i.qty)}`);
+            });
+            lines.push(`کۆمێ گشتی: ${formatIQD(total)}`);
+            const cleanWa = (whatsappNumber || '9647500000000').replace(/[^\d]/g, '');
+            window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+        }
+
+        function openWhatsAppSettings() {
+            document.getElementById('wa-input').value = whatsappNumber;
+            const m = document.getElementById('wa-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeWhatsAppSettings() {
+            const m = document.getElementById('wa-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function saveWhatsAppSettings() {
+            const cleaned = document.getElementById('wa-input').value.replace(/[^\d]/g, '');
+            if (cleaned.length < 8) return showToast('ژمارەیەکا دروست بنڤیسە');
+            whatsappNumber = cleaned;
+            localStorage.setItem(STORAGE_WA, whatsappNumber);
+            closeWhatsAppSettings();
+            renderAll();
+            showToast('ژمارەیا واتسئەپێ هاتە پاشەکەفتکرن');
+        }
+
+        function exportJSON() {
+            const payload = JSON.stringify({ shop: 'ده‌رسوكێت جوتیار', whatsapp: whatsappNumber, products }, null, 2);
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'darsoket-jutyar-catalog.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('فایلێ JSON هاتە داگرتن');
+        }
+
+        function importJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (Array.isArray(data.products) && data.products.length) {
+                        products = data.products.map((p, idx) => ({
+                            id: Number(p.id) || (Date.now() + idx),
+                            name: String(p.name || ''),
+                            category: String(p.category || 'velvet'),
+                            price: Number(p.price) || 0,
+                            stock: ['available', 'low', 'out'].includes(p.stock) ? p.stock : 'available',
+                            svgKey: p.svgKey || 'velvetGold',
+                            image: isSafeImageSrc(p.image) ? p.image : null,
+                            desc: String(p.desc || '')
+                        })).filter(p => p.name);
+                        saveProducts();
+                    }
+                    if (data.whatsapp) {
+                        whatsappNumber = String(data.whatsapp).replace(/[^\d]/g, '') || whatsappNumber;
+                        localStorage.setItem(STORAGE_WA, whatsappNumber);
+                    }
+                    renderAll();
+                    showToast('داتا ب سەرکەفتی هاتنە هاوردەکرن');
+                } catch {
+                    showToast('فایلێ JSON یێ نەدروستە');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        async function copyCatalogSummary() {
+            const lines = ['✦ ده‌رسوكێت جوتیار (دهۆک - سێمێل) ✦', ...products.map(p => `• ${p.name}: ${formatIQD(p.price)} (${stockMeta[p.stock]?.label || ''})`)];
+            const text = lines.join('\n');
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                showToast('کورتەیا کاتالۆگێ هاتە کۆپیکرن');
+            } catch {
+                showToast('کۆپیکرن سەرنەکەفت');
+            }
+        }
+
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cat-btn').forEach(b => {
+                    b.className = 'cat-btn bg-white text-velvet border border-ivoryDark hover:bg-ivoryDark px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap';
+                });
+                btn.className = 'cat-btn active bg-velvet text-gold border border-gold/40 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap';
+                currentCategory = btn.dataset.cat;
+                renderProducts();
+            });
+        });
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderProducts();
+        });
+
+        renderAll();
+    </script>
+</body>
+</html>
